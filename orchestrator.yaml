@@ -1,0 +1,54 @@
+# Proposed by `orchestrator onboard` on 18/12/2026 from what it found in this repository.
+# Review it before merging: it decides what every candidate change is checked with.
+# checks: run by the orchestrator in its sandbox (no network, no credentials) on every candidate.
+# client_ci_only: left to this repository's CI; the release review lists them.
+version: 1
+checks:
+  # from .github/workflows/ci.yml job checks, step "Format"
+  - name: format
+    run: terraform fmt -check -recursive
+  # from .github/workflows/ci.yml job checks, step "Validate modules"
+  - name: validate-modules
+    run: |
+      set -e
+      for dir in modules/*/; do
+        terraform -chdir="$dir" init -backend=false -input=false
+        terraform -chdir="$dir" validate
+      done
+  # from .github/workflows/ci.yml job checks, step "Lint"; left out: tflint --init
+  - name: lint
+    run: tflint --recursive
+  # from .github/workflows/ci.yml job checks, step "Module tests"
+  - name: module-tests
+    run: |
+      set -e
+      for dir in modules/*/; do
+        if [ -d "$dir/tests" ]; then
+          terraform -chdir="$dir" init -backend=false -input=false
+          terraform -chdir="$dir" test
+        fi
+      done
+client_ci_only:
+  - name: plan-dev
+    note: '.github/workflows/ci.yml job plan, step "Plan dev": its job takes credentials (aws-actions/configure-aws-credentials)'
+tests:
+  dir: modules
+  style: terraform
+  # Held tests are `<spec>_*.tftest.hcl` files in a module's tests/ directory,
+  # run with `terraform test` in that module; they need the Terraform image.
+worker:
+  image: terraform
+  conventions: |
+    Run Terraform from the directory you are changing, for example
+    `cd modules/network && terraform init -backend=false && terraform validate`.
+    Keep `terraform fmt` clean. Do not edit `*.tftest.hcl` files: the acceptance
+    tests are written separately and join the module's tests when your change
+    integrates.
+  tools: [terraform fmt, terraform init, terraform validate, terraform test, tflint]
+release:
+  cadence:
+    mode: nudge  # remind maintainers; `auto` cuts releases itself
+    at: ["16:00"]
+    timezone: Europe/London
+security_scan:
+  frameworks: [terraform]
