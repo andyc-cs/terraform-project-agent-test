@@ -1,0 +1,46 @@
+# Issue form for repositories the orchestrator works on (Stage 9).
+# Onboarding proposes this file as .github/ISSUE_TEMPLATE/orchestrator-spec.yml.
+# It deliberately applies no label: a person with write access adds `agent-ready` when the
+# issue is ready, and the orchestrator records who did (PROC1).
+# The field labels are the parser's contract (spec_validation.FORM_FIELDS): do not rename them.
+name: Orchestrator spec
+description: A change for the orchestrator to build. Add the agent-ready label when it is ready.
+title: "<short imperative title>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write what should be true when this is done. An agent drafts tests from the acceptance
+        criteria, a person approves them, and the change is built against those tests.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What to build and why. Mention constraints a reviewer would check.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: One testable statement per line. They are numbered AC1, AC2, ... in order.
+      placeholder: |
+        - The module outputs the bucket ARN
+        - Public access is blocked on the bucket
+    validations:
+      required: true
+  - type: input
+    id: depends_on
+    attributes:
+      label: Depends on
+      description: Issues that must be integrated first, for example "#12, #15". Leave blank if none.
+    validations:
+      required: false
+  - type: textarea
+    id: paths
+    attributes:
+      label: Predicted paths
+      description: Optional. Files or directories you expect to change, one per line. Used to plan
+        parallel work; it does not restrict the agent.
+    validations:
+      required: false
