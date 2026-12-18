@@ -12,6 +12,9 @@ body:
       value: |
         Write what should be true when this is done. An agent drafts tests from the acceptance
         criteria, a person approves them, and the change is built against those tests.
+        You do not list dependencies: the orchestrator works out the order from all open specs
+        and the repository. If something must come first for a reason it cannot see (a business
+        priority, say), write that in the description.
   - type: textarea
     id: description
     attributes:
@@ -29,13 +32,6 @@ body:
         - Public access is blocked on the bucket
     validations:
       required: true
-  - type: input
-    id: depends_on
-    attributes:
-      label: Depends on
-      description: Issues that must be integrated first, for example "#12, #15". Leave blank if none.
-    validations:
-      required: false
   - type: textarea
     id: paths
     attributes:
