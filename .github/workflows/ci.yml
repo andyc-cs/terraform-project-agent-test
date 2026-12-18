@@ -1,0 +1,54 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - uses: terraform-linters/setup-tflint@v4
+      - name: Format
+        run: terraform fmt -check -recursive
+      - name: Validate modules
+        run: |
+          for dir in modules/*/; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+      - name: Lint
+        run: |
+          tflint --init
+          tflint --recursive
+      - name: Module tests
+        run: |
+          for dir in modules/*/; do
+            if [ -d "$dir/tests" ]; then
+              terraform -chdir="$dir" init -backend=false -input=false
+              terraform -chdir="$dir" test
+            fi
+          done
+  plan:
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.PLAN_ROLE_ARN }}
+          aws-region: eu-west-2
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Plan dev
+        working-directory: environments/dev
+        run: |
+          terraform init -input=false -backend-config="bucket=${{ secrets.STATE_BUCKET }}"
+          terraform plan -input=false -lock=false
