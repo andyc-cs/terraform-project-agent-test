@@ -37,7 +37,7 @@ tests:
   # Held tests are `<spec>_*.tftest.hcl` files in a module's tests/ directory,
   # run with `terraform test` in that module; they need the Terraform image.
 worker:
-  image: default
+  image: terraform
   conventions: |
     Run Terraform from the directory you are changing, for example
     `cd modules/network && terraform init -backend=false && terraform validate`.
