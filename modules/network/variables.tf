@@ -25,6 +25,12 @@ variable "availability_zones" {
   }
 }
 
+variable "enable_nat_gateway" {
+  description = "Create a NAT gateway so private subnets can reach the internet."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Tags added to every resource."
   type        = map(string)
